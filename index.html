@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Pemeliharaan IT Infrastructure</title>
+<style>
+:root{--navy:#1e477f;--blue:#2859c5;--bg:#f3f6fa;--text:#172334;--muted:#6b7787;--line:#dce3eb;--white:#fff;--red:#bd3447;--amber:#b66a08;--green:#17815b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text);font-size:13px}
+header{background:linear-gradient(110deg,#1c3f73,#214e8d);color:white;padding:18px max(24px,calc((100% - 1180px)/2)) 20px}
+.eyebrow{font-size:10px;letter-spacing:.7px;opacity:.8;font-weight:bold}.headtitle{font-size:23px;font-weight:700;margin:8px 0 5px}.subtitle{font-size:11px;opacity:.85}
+main{max-width:1180px;margin:0 auto;padding:18px 22px 30px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}.section-title{font-weight:700;font-size:14px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}button{border:1px solid var(--line);background:#fff;color:#27364a;border-radius:6px;padding:9px 12px;font-size:12px;cursor:pointer;font-weight:600}button:hover{filter:brightness(.97)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.danger{color:var(--red)}button.small{padding:6px 8px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:9px;box-shadow:0 2px 7px #1b35520a}
+.stat{padding:14px 16px;min-height:84px}.stat-label{font-size:10px;color:var(--muted)}.stat-value{font-size:23px;font-weight:700;margin:6px 0 2px}.stat-note{font-size:10px;color:var(--muted)}.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
+.panel{padding:15px;margin-bottom:14px}.panel h2{font-size:14px;margin:0 0 12px}
+.filters{display:grid;grid-template-columns:minmax(180px,1fr) 140px 125px 145px;gap:8px;margin-bottom:10px}
+input,select,textarea{width:100%;border:1px solid #cfd7e1;border-radius:6px;padding:9px 10px;background:white;color:#253246;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b9ccfa;border-color:#5a7ed6}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8edf2;font-size:11px;vertical-align:middle}th{color:#657184;font-weight:600;background:#fbfcfe}td{color:#263449}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;background:#eef1f5;color:#526174}.pill.critical{background:#fdebed;color:#b52d40}.pill.warning{background:#fff3df;color:#a35e00}.pill.resolved{background:#e6f5ee;color:#16734f}.empty{text-align:center;color:#8792a0;padding:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 13px}.field label{display:block;font-size:11px;font-weight:600;margin-bottom:5px;color:#435064}.field.full{grid-column:1/-1}textarea{min-height:75px;resize:vertical}.form-actions{display:flex;gap:8px;margin-top:12px}.form-actions button{flex:1}
+footer{text-align:center;color:#8993a1;font-size:10px;padding:3px 0 12px}
+@media(max-width:700px){main{padding:14px}.topline{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:17px 18px}.headtitle{font-size:20px}}
+@media(max-width:400px){.stats{gap:8px}.stat{padding:11px}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.actions{width:100%}.actions button{flex:1}}
+@media print{body{background:white}.no-print,form{display:none!important}main{max-width:none;padding:0 12px}.panel,.stat{box-shadow:none;break-inside:avoid}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}.table-wrap{overflow:visible}table{min-width:0}th,td{font-size:9px;padding:7px 4px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">PT. Kaga Electronics Indonesia </div>
+  <div class="headtitle">Laporan Pemeliharaan IT Infrastructure</div>
+  <div class="subtitle">Pencatatan aktivitas pemeliharaan, gangguan, dan status penanganan </div>
+</header>
+<main>
+  <div class="topline">
+    <div class="section-title">Laporan Aktivitas Operasional</div>
+    <div class="actions no-print">
+      <button onclick="window.print()">Cetak / Simpan PDF</button>
+      <button onclick="exportCSV()">Ekspor CSV</button>
+      <button class="primary" onclick="newEntry()">＋ Tambah Laporan</button>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="Ringkasan laporan">
+    <div class="stat"><div class="stat-label">Total Event</div><div class="stat-value" id="total">0</div><div class="stat-note">Seluruh catatan aktivitas</div></div>
+    <div class="stat"><div class="stat-label">Critical Baru</div><div class="stat-value red" id="critical">0</div><div class="stat-note">Memerlukan penanganan</div></div>
+    <div class="stat"><div class="stat-label">Warning</div><div class="stat-value amber" id="warning">0</div><div class="stat-note">Perlu verifikasi</div></div>
+    <div class="stat"><div class="stat-label">Resolved</div><div class="stat-value green" id="resolved">0</div><div class="stat-note">Sudah ditangani</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Riwayat Pemeliharaan IT Infrastructure</h2>
+    <div class="filters no-print">
+      <input id="search" type="search" placeholder="Cari hostname, event, atau model..." oninput="render()">
+      <select id="statusFilter" onchange="render()"><option value="">Semua status</option><option>New</option><option>In Progress</option><option>Resolved</option></select>
+      <select id="levelFilter" onchange="render()"><option value="">Semua level</option><option>Critical</option><option>Warning</option><option>Info</option></select>
+      <select id="sortDate" onchange="render()"><option value="desc">Tanggal terbaru</option><option value="asc">Tanggal terlama</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th>Waktu Kejadian</th><th>Status</th><th>Hostname</th><th>Product / Model</th><th>Event / Pesan</th><th class="no-print">Aksi</th></tr></thead>
+        <tbody id="eventRows"><tr><td colspan="7" class="empty">Belum ada catatan pemeliharaan. Klik “Tambah Temuan” untuk memulai.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="entryPanel">
+    <h2 id="formTitle">Tambah Catatan Pemeliharaan</h2>
+    <form id="entryForm">
+      <div class="form-grid">
+        <div class="field"><label for="level">Level</label><select id="level" required><option value="">Pilih level</option><option>Critical</option><option>Warning</option><option>Information</option></select></div>
+        <div class="field"><label for="status">Status</label><select id="status" required><option value="">Pilih status</option><option>New</option><option>In Progress</option><option>Resolved</option></select></div>
+        <div class="field"><label for="date">Waktu Kejadian</label><input id="date" type="datetime-local" required></div>
+        <div class="field"><label for="hostname">Hostname / Nama Sistem / Nama Pengguna</label><input id="hostname" placeholder="Masukkan hostname atau nama sistem"></div>
+        <div class="field"><label for="model">Product / Model / Aplikasi</label><input id="model" placeholder="Masukkan perangkat atau sistem"></div>
+        <div class="field"><label for="serial">Nomor Seri / Asset ID</label><input id="serial" placeholder="Masukkan nomor seri atau asset ID"></div>
+        <div class="field full"><label for="event">Event / Temuan</label><textarea id="event" placeholder="Tuliskan temuan, aktivitas pemeliharaan, atau pesan sistem..." required></textarea></div>
+      </div>
+      <div class="form-actions no-print">
+        <button type="submit" class="primary" id="saveBtn">Simpan ke laporan</button>
+        <button type="button" id="cancelBtn" onclick="resetForm()" style="display:none">Batal edit</button>
+      </div>
+    </form>
+  </section>
+  <footer>Laporan Pemeliharaan IT Infrastructure • Data tersimpan pada browser yang digunakan</footer>
+</main>
+<script>
+const STORAGE_KEY='itInfrastructureMaintenanceEvents_v1';
+let events=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let editingId=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(events));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function formatDate(v){if(!v)return '-';const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}
+function render(){
+ const q=$('search').value.toLowerCase(),sf=$('statusFilter').value,lf=$('levelFilter').value;
+ const sorted=[...events].filter(e=>(!sf||e.status===sf)&&(!lf||e.level===lf)&&[e.hostname,e.model,e.serial,e.event,e.level,e.status].join(' ').toLowerCase().includes(q))
+ .sort((a,b)=>$('sortDate').value==='asc'?new Date(a.date)-new Date(b.date):new Date(b.date)-new Date(a.date));
+ $('total').textContent=events.length;
+ $('critical').textContent=events.filter(e=>e.level==='Critical'&&e.status!=='Resolved').length;
+ $('warning').textContent=events.filter(e=>e.level==='Warning'&&e.status!=='Resolved').length;
+ $('resolved').textContent=events.filter(e=>e.status==='Resolved').length;
+ $('eventRows').innerHTML=sorted.length?sorted.map(e=>`<tr>
+ <td><span class="pill ${e.level.toLowerCase()}">${esc(e.level)}</span></td><td>${formatDate(e.date)}</td>
+ <td><span class="pill ${e.status==='Resolved'?'resolved':''}">${esc(e.status)}</span></td>
+ <td>${esc(e.hostname)||'-'}<div style="color:#8993a1;font-size:10px">${esc(e.serial)}</div></td>
+ <td>${esc(e.model)||'-'}</td><td>${esc(e.event)}</td>
+ <td class="no-print"><button class="small" onclick="editEntry('${e.id}')">Edit</button> <button class="small danger" onclick="deleteEntry('${e.id}')">Hapus</button></td></tr>`).join('')
+ :`<tr><td colspan="7" class="empty">${events.length?'Tidak ada data yang sesuai filter.':'Belum ada catatan pemeliharaan. Klik “Tambah Temuan” untuk memulai.'}</td></tr>`;
+}
+function newEntry(){resetForm();$('entryPanel').scrollIntoView({behavior:'smooth',block:'start'});$('level').focus()}
+function resetForm(){editingId=null;$('entryForm').reset();$('formTitle').textContent='Tambah Catatan Pemeliharaan';$('saveBtn').textContent='Simpan ke laporan';$('cancelBtn').style.display='none'}
+$('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const item={id:editingId||String(Date.now()),level:$('level').value,status:$('status').value,date:$('date').value,hostname:$('hostname').value.trim(),model:$('model').value.trim(),serial:$('serial').value.trim(),event:$('event').value.trim()};
+ if(editingId)events=events.map(x=>x.id===editingId?item:x);else events.push(item);
+ persist();resetForm();
+});
+function editEntry(id){const e=events.find(x=>x.id===id);if(!e)return;editingId=id;
+ ['level','status','date','hostname','model','serial','event'].forEach(k=>$(k).value=e[k]||'');
+ $('formTitle').textContent='Edit Catatan Pemeliharaan';$('saveBtn').textContent='Simpan Perubahan';$('cancelBtn').style.display='block';$('entryPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deleteEntry(id){if(!confirm('Hapus catatan ini?'))return;events=events.filter(e=>e.id!==id);persist();if(editingId===id)resetForm()}
+function exportCSV(){
+ if(!events.length){alert('Belum ada data untuk diekspor.');return}
+ const cols=['level','date','status','hostname','model','serial','event'];
+ const csv=[cols.join(','),...events.map(e=>cols.map(k=>'"'+String(e[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='laporan-pemeliharaan-it-infrastructure.csv';a.click();URL.revokeObjectURL(url);
+}
+render();
+</script>
+</body>
+</html>
